@@ -100,13 +100,12 @@ dialog{width:min(560px,100%);max-height:92dvh;border:0;border-radius:16px;backgr
 dialog::backdrop{background:#0009}
 dialog h2{margin-top:0}
 label{display:block;font-weight:600;margin-bottom:4px}
-.e{display:grid;grid-template-columns:36px minmax(0,1fr) 92px;gap:8px 6px;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
-.grip{grid-row:1/3;display:grid;place-items:center;border-radius:8px;color:var(--mut);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.e.off .grip{grid-row:auto}.grip svg{width:24px;height:24px;pointer-events:none}
-.e.drag{position:relative;z-index:1;box-shadow:0 6px 22px #0006;border-radius:10px;background:var(--tint)}.drag .grip{cursor:grabbing}
+.e{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px 6px;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+.opt{display:flex;flex-wrap:wrap;gap:8px 6px}.opt select{flex:1 1 128px;padding-inline:8px}
+.tx{grid-column:1/-1;display:grid;gap:6px;padding-inline-start:16px}
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mv button{min-height:44px;border-radius:8px;background:var(--tint);color:var(--hot);display:grid;place-items:center}.mv button:disabled{opacity:.35}.mv svg{width:22px;height:22px}
 .e.off{opacity:.65}
-.lk{min-height:44px;padding:0 8px;font-weight:600;color:var(--hot)}
+.lk{min-height:44px;padding:0 4px;font-weight:600;color:var(--hot)}
 .act{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-20px;background:var(--bg);padding:12px 0}
 .act button{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--ink);font-weight:700}
 .act .go{background:var(--ink);color:var(--bg)}
@@ -129,13 +128,13 @@ label{display:block;font-weight:600;margin-bottom:4px}
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Gewohnheiten bearbeiten</h2>
 <label for="start">Challenge zählt ab</label><input type="date" id="start">
-<p class="key">Zum Sortieren am Griff links ziehen oder die Pfeile antippen.</p>
+<p class="key">Mit den Pfeilen änderst du die Reihenfolge. Jede Gewohnheit kann bis zu drei Textfelder für Notizen haben.</p>
 <div id="ed"></div>
 <button class="lk" id="add">Gewohnheit hinzufügen</button>
-<p class="key">Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
+<p class="key">Geschriebene Notizen bleiben in der Statistik, auch wenn du Textfelder entfernst. Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
 <div class="sec"><h2>Sicherung</h2><p class="key" id="bak"></p><div class="act"><button id="exp">Sicherung speichern</button><button id="imp">Sicherung laden</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div id="ask" class="info" style="padding:12px;margin-top:12px" hidden><p id="askt"></p><div class="act" style="position:static;background:none;padding:0"><button id="no">Nicht laden</button><button class="go" id="yes">Ersetzen</button></div></div>
-<p class="key">Version 5</p>
+<p class="key">Version 6</p>
 <div class="act"><button id="cancel">Abbrechen</button><button class="go" id="save">Speichern</button></div></dialog>
 <script>
 {
@@ -145,6 +144,7 @@ const DEF={start:'2027-01-01',habits:[
 {id:'gym',name:'Gym',w:3},{id:'laufen',name:'Laufen',w:2},{id:'schritte',name:'10.000 Schritte'},{id:'handy',name:'Kein Handy beim Essen',short:'Essen ohne Handy'},
 {id:'draussen',name:'60 Minuten draußen',short:'60 Min. draußen'},{id:'dank',name:'Dankbar sein',n:1},{id:'erfolg',name:'2 Erfolge notieren',n:2}]};
 const PH={dank:['Wofür bist du heute dankbar?'],erfolg:['Erster Erfolg','Zweiter Erfolg']};
+const hint_=(h,k,alt='Notiz')=>h.p?.[k]??PH[h.id]?.[k]??alt; // Hinweistext eines Textfelds
 const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 5 5 9-11"/></svg>',L='<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',R='<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
 // Daten als JJJJ-MM-TT in Ortszeit
 const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)},K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -161,7 +161,7 @@ const okDay=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&K(D(s))===s,obj=x=>x&&typeof x==='ob
 function clean(o){ // prüft gespeicherte Daten und Sicherungen
   if(!obj(o)||!obj(o.cfg)||!Array.isArray(o.cfg.habits)||!okDay(o.cfg.start)||!obj(o.days))throw Error('Format');
   const ids=new Set(),habits=o.cfg.habits.map(h=>{if(!obj(h)||!/^[a-z0-9]{1,40}$/.test(h.id)||ids.has(h.id)||typeof h.name!=='string')throw Error('Format');ids.add(h.id);
-    const x={id:h.id,name:h.name.slice(0,60)};if(typeof h.short==='string')x.short=h.short;if(h.w>=1&&h.w<=6)x.w=Math.round(h.w);if(h.n>=1&&h.n<=5)x.n=Math.round(h.n);if(okDay(h.from))x.from=h.from;if(h.off)x.off=true;return x});
+    const x={id:h.id,name:h.name.slice(0,60)};if(typeof h.short==='string')x.short=h.short;if(h.w>=1&&h.w<=6)x.w=Math.round(h.w);if(h.n>=1&&h.n<=5)x.n=Math.round(h.n);if(Array.isArray(h.p))x.p=h.p.slice(0,5).map(v=>String(v??'').slice(0,80));if(okDay(h.from))x.from=h.from;if(h.off)x.off=true;return x});
   const days={};for(const[s,d]of Object.entries(o.days)){if(!okDay(s)||!obj(d))continue;const t={},n={};for(const i in d.t||{})if(ids.has(i)&&d.t[i])t[i]=1;for(const i in d.n||{})if(ids.has(i)&&Array.isArray(d.n[i]))n[i]=d.n[i].slice(0,5).map(v=>String(v??'').slice(0,300));days[s]={t,n}}
   return{cfg:{start:o.cfg.start,habits},days,bak:okDay(o.bak)?o.bak:null};
 }
@@ -202,7 +202,7 @@ function vTag(){
   <div class="week">${WD.map((w,i)=>{const k=plus(m,i),q=dl.length?dl.filter(h=>has(k,h.id)).length/dl.length:0;return`<button id="w${i}" data-day="${k}" aria-pressed="${k===s}" aria-label="${f(k,{weekday:'long',day:'numeric',month:'long'})}" ${k>today?'disabled':''}>${w}<b>${D(k).getDate()}</b><i style="--p:${q*100}%"></i></button>`}).join('')}</div>`;
   const pre=s<cfg.start?`<div class="info"><p class="w">${today<cfg.start?(gap(today,cfg.start)===1?'Morgen geht es los.':`Noch ${gap(today,cfg.start)} Tage bis zum Start.`)+' ':''}Häkchen vor dem ${f(cfg.start,{day:'numeric',month:'long'})} zählen nicht in die Statistik.</p></div>`:'';
   $('main').innerHTML=pre+`<ul class="w">${hs().map(h=>{const on=has(s,h.id),wk=h.w?weekDone(h,m):0,no=past&&!on&&!h.w&&s>=max(cfg.start,h.from||'');
-    return`<li class="h"><button class="row ${on?'on':''}" id="r-${esc(h.id)}" role="checkbox" aria-checked="${on}" data-t="${esc(h.id)}" data-s="${s}"><span class="box">${CK}</span><span class="nm">${esc(h.name)}${h.w?`<small>${wk} von ${h.w}-mal diese Woche</small>`:''}</span>${h.w?`<span class="pips" aria-hidden="true">${Array.from({length:h.w},(_,i)=>`<i class="${i<wk?'f':''}"></i>`).join('')}</span>`:no?'<span class="side miss">Nicht erfüllt</span>':'<span></span>'}</button>${h.n?`<div class="notes">${Array.from({length:h.n},(_,i)=>`<input id="n-${h.id}-${i}" data-n="${h.id}" data-i="${i}" data-s="${s}" maxlength="300" aria-label="${esc(PH[h.id]?.[i]||'Notiz')}" placeholder="${esc(PH[h.id]?.[i]||'Notiz')}" value="${esc(days[s]?.n?.[h.id]?.[i])}">`).join('')}</div>`:''}</li>`}).join('')}</ul>`;
+    return`<li class="h"><button class="row ${on?'on':''}" id="r-${esc(h.id)}" role="checkbox" aria-checked="${on}" data-t="${esc(h.id)}" data-s="${s}"><span class="box">${CK}</span><span class="nm">${esc(h.name)}${h.w?`<small>${wk} von ${h.w}-mal diese Woche</small>`:''}</span>${h.w?`<span class="pips" aria-hidden="true">${Array.from({length:h.w},(_,i)=>`<i class="${i<wk?'f':''}"></i>`).join('')}</span>`:no?'<span class="side miss">Nicht erfüllt</span>':'<span></span>'}</button>${h.n?`<div class="notes">${Array.from({length:h.n},(_,i)=>`<input id="n-${h.id}-${i}" data-n="${h.id}" data-i="${i}" data-s="${s}" maxlength="300" aria-label="${esc(hint_(h,i)||'Notiz')}" placeholder="${esc(hint_(h,i)||'Notiz')}" value="${esc(days[s]?.n?.[h.id]?.[i])}">`).join('')}</div>`:''}</li>`}).join('')}</ul>`;
 }
 function vMonat(){
   const m=month||max(today,cfg.start).slice(0,7),h=hs(),e=mEnd(m),st=h.map(x=>calc(x,m+'-01',e));let o='';
@@ -240,37 +240,19 @@ function draw(){
 const soft=()=>{if(!document.activeElement?.dataset?.n)draw()};
 
 /* Bearbeiten */
+const next=(i,n)=>{for(let j=i+n;j>=0&&j<draft.habits.length;j+=n)if(!draft.habits[j].off)return j;return-1}; // überspringt entfernte
 function drawEd(){
   $('start').value=draft.start;
-  $('ed').innerHTML=draft.habits.map((h,i)=>`<div class="e ${h.off?'off':''}" data-i="${i}"><button class="grip" id="eg-${i}" aria-label="${esc(h.name||'Neue Gewohnheit')} verschieben, mit Pfeiltasten hoch und runter"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><input id="en-${i}" data-e="${i}" aria-label="Name" maxlength="60" value="${esc(h.name)}" ${h.off?'disabled':''}><button class="lk" id="eo-${i}" data-off="${i}">${h.off?'Zurückholen':'Entfernen'}</button>${h.off?'':`<select id="ew-${i}" data-w="${i}" aria-label="Häufigkeit"><option value="0">Täglich</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${h.w===n?'selected':''}>${n}-mal pro Woche</option>`).join('')}</select><div class="mv"><button id="eu-${i}" data-mv="-1" aria-label="Nach oben" ${i?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button><button id="ed-${i}" data-mv="1" aria-label="Nach unten" ${i<draft.habits.length-1?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button></div>`}</div>`).join('');
+  $('ed').innerHTML=draft.habits.map((h,i)=>`<div class="e ${h.off?'off':''}" data-i="${i}"><input id="en-${i}" data-e="${i}" aria-label="Name" maxlength="60" value="${esc(h.name)}" ${h.off?'disabled':''}><button class="lk" id="eo-${i}" data-off="${i}">${h.off?'Zurückholen':'Entfernen'}</button>${h.off?'':`<div class="opt"><select id="ew-${i}" data-w="${i}" aria-label="Häufigkeit"><option value="0">Täglich</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${h.w===n?'selected':''}>${n}×/Woche</option>`).join('')}</select><select id="ef-${i}" data-f="${i}" aria-label="Textfelder">${['Ohne Textfeld','1 Textfeld','2 Textfelder','3 Textfelder'].map((l,n)=>`<option value="${n}" ${(h.n||0)===n?'selected':''}>${l}</option>`).join('')}</select></div><div class="mv"><button id="eu-${i}" data-mv="-1" aria-label="Nach oben" ${next(i,-1)<0?'disabled':''}><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button><button id="ed-${i}" data-mv="1" aria-label="Nach unten" ${next(i,1)<0?'disabled':''}><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button></div>${h.n?`<div class="tx">${Array.from({length:h.n},(_,k)=>`<input id="et-${i}-${k}" data-h="${i}" data-k="${k}" maxlength="80" aria-label="Hinweistext für Textfeld ${k+1}" placeholder="Hinweistext, z. B. eine Frage" value="${esc(hint_(h,k,''))}">`).join('')}</div>`:''}`}</div>`).join('');
 }
-function move(i,n,pre){ // eine Stelle hoch oder runter, Fokus bleibt auf derselben Taste
-  const a=draft.habits,j=i+n;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];drawEd();
-  const b=$(pre+j);(b.disabled?$('eg-'+j):b).focus({preventScroll:true});b.closest('.e').scrollIntoView({block:'nearest'});
+function move(i,n){ // tauscht mit der nächsten sichtbaren Gewohnheit, Fokus wandert mit
+  const a=draft.habits,j=next(i,n);if(j<0)return;[a[i],a[j]]=[a[j],a[i]];drawEd();
+  const u=$('eu-'+j),d=$('ed-'+j),b=n<0?u:d;(b.disabled?(n<0?d:u):b).focus({preventScroll:true});b.closest('.e').scrollIntoView({block:'nearest'});
 }
-let dr=null;
-function dragStep(){ // verschoben werden die Nachbarn, damit das gezogene Element den Finger behält
-  if(!dr)return;const{el,y,off}=dr,box=$('dlg').getBoundingClientRect(),ed=$('ed'),v=y<box.top+70?-9:y>box.bottom-120?9:0;
-  if(v){const e=ed.getBoundingClientRect();if(v<0?e.top<box.top+60:e.bottom>box.bottom-120)$('dlg').scrollTop+=v}
-  el.style.transform='';let top=el.getBoundingClientRect().top;const h=el.offsetHeight,want=y-off;
-  for(let n;(n=el.nextElementSibling)&&want-top>n.offsetHeight/2;){el.before(n);top=el.getBoundingClientRect().top}
-  for(let n;(n=el.previousElementSibling)&&top-want>n.offsetHeight/2;){el.after(n);top=el.getBoundingClientRect().top}
-  const e=ed.getBoundingClientRect();el.style.transform=`translateY(${Math.max(e.top,Math.min(e.bottom-h,want))-top}px)`;
-  dr.raf=requestAnimationFrame(dragStep);
-}
-function dragEnd(e){
-  if(!dr||e.pointerId!==dr.id)return;cancelAnimationFrame(dr.raf);dr=null;
-  draft.habits=[...$('ed').children].map(x=>draft.habits[x.dataset.i]);const t=$('dlg').scrollTop;drawEd();$('dlg').scrollTop=t;
-}
-$('ed').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||dr||e.button)return;e.preventDefault();document.activeElement?.blur?.();
-  const el=g.closest('.e');g.setPointerCapture(e.pointerId);dr={el,y:e.clientY,off:e.clientY-el.getBoundingClientRect().top,id:e.pointerId};el.classList.add('drag');dragStep()});
-$('ed').addEventListener('pointermove',e=>{if(dr&&e.pointerId===dr.id)dr.y=e.clientY});
-for(const t of['pointerup','pointercancel','lostpointercapture'])$('ed').addEventListener(t,dragEnd);
-$('ed').addEventListener('keydown',e=>{const g=e.target.closest('.grip'),n={ArrowUp:-1,ArrowDown:1}[e.key];if(g&&n){e.preventDefault();move(+g.closest('.e').dataset.i,n,'eg-')}});
 function openEd(){draft=JSON.parse(JSON.stringify(cfg));drawEd();ask();bakText();$('dlg').showModal()}
-$('dlg').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='start'){if(t.value)draft.start=t.value}else if(d.e){const h=draft.habits[d.e];h.name=t.value;delete h.short}else if(d.w)draft.habits[d.w].w=+t.value});
+$('dlg').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='start'){if(t.value)draft.start=t.value}else if(d.e){const h=draft.habits[d.e];h.name=t.value;delete h.short}else if(d.w)draft.habits[d.w].w=+t.value;else if(d.f){draft.habits[d.f].n=+t.value;drawEd();$(t.id).focus({preventScroll:true})}else if(d.h){const h=draft.habits[d.h];h.p=Array.from({length:h.n},(_,k)=>k==d.k?t.value:hint_(h,k,''))}});
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.mv)return move(+b.closest('.e').dataset.i,+b.dataset.mv,b.id.slice(0,3));
+  if(b.dataset.mv)return move(+b.closest('.e').dataset.i,+b.dataset.mv);
   if(b.dataset.off){const h=draft.habits[b.dataset.off];if(h.fresh)draft.habits.splice(b.dataset.off,1);else h.off=!h.off;drawEd()}
   if(b.id==='add'){draft.habits.push({id:'h'+Date.now().toString(36),name:'',from:max(today,draft.start),fresh:1});drawEd();$('en-'+(draft.habits.length-1)).focus()}
   if(b.id==='cancel')$('dlg').close();
