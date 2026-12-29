@@ -96,7 +96,7 @@ nav button{min-height:62px;font-weight:600;color:var(--mut);display:grid;justify
 nav svg{width:24px;height:24px}
 nav [aria-current=page]{color:var(--hot);box-shadow:inset 0 3px var(--hot)}
 svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-dialog{width:min(560px,100%);max-height:92dvh;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px 16px;overflow-y:auto}
+dialog{width:min(560px,100%);max-height:92dvh;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px 16px 0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y}
 dialog::backdrop{background:#0009}
 dialog h2{margin-top:0}#dt{outline:0}
 label{display:block;font-weight:600;margin-bottom:4px}
@@ -106,11 +106,15 @@ label{display:block;font-weight:600;margin-bottom:4px}
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mv button{min-height:44px;border-radius:8px;background:var(--tint);color:var(--hot);display:grid;place-items:center}.mv button:disabled{opacity:.35}.mv svg{width:22px;height:22px}
 .e.off{opacity:.65}
 .lk{min-height:44px;padding:0 4px;font-weight:600;color:var(--hot)}
-.act{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-20px;background:var(--bg);padding:12px 0}
+/* iOS rechnet bei Datumsfeldern Rand und Innenabstand zur Breite dazu, deshalb liegen beide auf der Hülle */
+.date{border:1px solid var(--mut);border-radius:8px;padding:0 12px;overflow:hidden}.date:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.date input{-webkit-appearance:none;appearance:none;display:block;border:0;border-radius:0;padding:0;margin:0;max-width:100%;height:44px;line-height:44px;background:none;outline:0;text-align:start}
+.date input::-webkit-date-and-time-value{text-align:start;margin:0}
+.act{display:flex;gap:10px;margin:16px -16px 0;position:sticky;bottom:0;z-index:1;background:var(--bg);padding:12px 16px 20px}
 .act button{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--ink);font-weight:700}
 .act .go{background:var(--ink);color:var(--bg)}
 #msg{position:fixed;inset:auto 16px calc(78px + env(safe-area-inset-bottom,0px));margin:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;z-index:4}
-.sec{border-top:2px solid var(--ink);margin-top:20px;padding-top:16px}.sec h2{font-size:24px;margin:0 0 6px}.sec .act{position:static;padding:0}
+.sec{border-top:2px solid var(--ink);margin-top:20px;padding-top:16px}.sec h2{font-size:24px;margin:0 0 6px}.sec .act{position:static;padding:0}.sec .act,#ask .act{margin-inline:0}
 .info button{min-height:44px;font-weight:700;color:var(--hot);text-decoration:underline}
 [hidden]{display:none!important}
 </style>
@@ -127,14 +131,14 @@ label{display:block;font-weight:600;margin-bottom:4px}
 <button id="t-statistik" data-tab="statistik"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statistik</button>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt" tabindex="-1" autofocus>Gewohnheiten bearbeiten</h2>
-<label for="start">Challenge zählt ab</label><input type="date" id="start">
+<label for="start">Challenge zählt ab</label><div class="date"><input type="date" id="start"></div>
 <p class="key">Mit den Pfeilen änderst du die Reihenfolge. Jede Gewohnheit kann bis zu drei Textfelder für Notizen haben.</p>
 <div id="ed"></div>
 <button class="lk" id="add">Gewohnheit hinzufügen</button>
 <p class="key">Geschriebene Notizen bleiben in der Statistik, auch wenn du Textfelder entfernst. Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
 <div class="sec"><h2>Sicherung</h2><p class="key" id="bak"></p><div class="act"><button id="exp">Sicherung speichern</button><button id="imp">Sicherung laden</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div id="ask" class="info" style="padding:12px;margin-top:12px" hidden><p id="askt"></p><div class="act" style="position:static;background:none;padding:0"><button id="no">Nicht laden</button><button class="go" id="yes">Ersetzen</button></div></div>
-<p class="key">Version 7</p>
+<p class="key">Version 8</p>
 <div class="act"><button id="cancel">Abbrechen</button><button class="go" id="save">Speichern</button></div></dialog>
 <script>
 {
