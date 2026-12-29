@@ -1,5 +1,5 @@
 // Seite: erst Netz (höchstens 3 s), sonst Cache. Übrige Dateien: erst Cache, im Hintergrund aktualisieren.
-const C = 'januar-challenge-v8';
+const C = 'januar-challenge-v9';
 const FILES = ['./', 'app-v4.webmanifest', 'symbol-blau-180.png', 'symbol-blau-192.png', 'symbol-blau-512.png', 'fonts/sans.woff2', 'fonts/condensed.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Januar-Challenge</title>
 <meta name="description" content="Gewohnheiten täglich abhaken und auswerten. Alle Daten bleiben auf dem Gerät.">
 <meta name="robots" content="noindex">
@@ -17,9 +17,11 @@
 @font-face{font-family:"Sofia Sans Condensed";src:url(fonts/condensed.woff2) format("woff2");font-weight:1 1000;font-display:swap}
 :root{--st:env(safe-area-inset-top,0px);color-scheme:light dark;--bg:light-dark(#fff,#0d131c);--ink:light-dark(#101722,#eaf1fb);--mut:light-dark(#566273,#a0aec2);--line:light-dark(#dbe3ee,#26334a);--blue:#0b66e6;--tint:light-dark(#e3efff,#172a47);--hot:light-dark(#0a56c8,#7db8ff)}
 *{box-sizing:border-box;min-width:0}
+/* Kein Zoom: iOS vergrößert sonst beim Antippen von Feldern und bleibt so */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0}
+button{cursor:pointer;touch-action:pan-x pan-y;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header :focus-visible{outline-color:#fff}
 .w{max-width:720px;margin:auto;padding-inline:16px}
@@ -138,7 +140,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 <p class="key">Geschriebene Notizen bleiben in der Statistik, auch wenn du Textfelder entfernst. Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
 <div class="sec"><h2>Sicherung</h2><p class="key" id="bak"></p><div class="act"><button id="exp">Sicherung speichern</button><button id="imp">Sicherung laden</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div id="ask" class="info" style="padding:12px;margin-top:12px" hidden><p id="askt"></p><div class="act" style="position:static;background:none;padding:0"><button id="no">Nicht laden</button><button class="go" id="yes">Ersetzen</button></div></div>
-<p class="key">Version 8</p>
+<p class="key">Version 9</p>
 <div class="act"><button id="cancel">Abbrechen</button><button class="go" id="save">Speichern</button></div></dialog>
 <script>
 {
