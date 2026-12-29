@@ -98,7 +98,7 @@ nav [aria-current=page]{color:var(--hot);box-shadow:inset 0 3px var(--hot)}
 svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 dialog{width:min(560px,100%);max-height:92dvh;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px 16px;overflow-y:auto}
 dialog::backdrop{background:#0009}
-dialog h2{margin-top:0}
+dialog h2{margin-top:0}#dt{outline:0}
 label{display:block;font-weight:600;margin-bottom:4px}
 .e{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px 6px;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
 .opt{display:flex;flex-wrap:wrap;gap:8px 6px}.opt select{flex:1 1 128px;padding-inline:8px}
@@ -126,7 +126,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 <button id="t-monat" data-tab="monat"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5M9 10v11M15 10v11"/></svg>Monat</button>
 <button id="t-statistik" data-tab="statistik"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statistik</button>
 </div></nav>
-<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Gewohnheiten bearbeiten</h2>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt" tabindex="-1" autofocus>Gewohnheiten bearbeiten</h2>
 <label for="start">Challenge zählt ab</label><input type="date" id="start">
 <p class="key">Mit den Pfeilen änderst du die Reihenfolge. Jede Gewohnheit kann bis zu drei Textfelder für Notizen haben.</p>
 <div id="ed"></div>
@@ -134,7 +134,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 <p class="key">Geschriebene Notizen bleiben in der Statistik, auch wenn du Textfelder entfernst. Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
 <div class="sec"><h2>Sicherung</h2><p class="key" id="bak"></p><div class="act"><button id="exp">Sicherung speichern</button><button id="imp">Sicherung laden</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div id="ask" class="info" style="padding:12px;margin-top:12px" hidden><p id="askt"></p><div class="act" style="position:static;background:none;padding:0"><button id="no">Nicht laden</button><button class="go" id="yes">Ersetzen</button></div></div>
-<p class="key">Version 6</p>
+<p class="key">Version 7</p>
 <div class="act"><button id="cancel">Abbrechen</button><button class="go" id="save">Speichern</button></div></dialog>
 <script>
 {
@@ -249,7 +249,7 @@ function move(i,n){ // tauscht mit der nächsten sichtbaren Gewohnheit, Fokus wa
   const a=draft.habits,j=next(i,n);if(j<0)return;[a[i],a[j]]=[a[j],a[i]];drawEd();
   const u=$('eu-'+j),d=$('ed-'+j),b=n<0?u:d;(b.disabled?(n<0?d:u):b).focus({preventScroll:true});b.closest('.e').scrollIntoView({block:'nearest'});
 }
-function openEd(){draft=JSON.parse(JSON.stringify(cfg));drawEd();ask();bakText();$('dlg').showModal()}
+function openEd(){draft=JSON.parse(JSON.stringify(cfg));drawEd();ask();bakText();$('dlg').showModal();$('dt').focus({preventScroll:true})}
 $('dlg').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='start'){if(t.value)draft.start=t.value}else if(d.e){const h=draft.habits[d.e];h.name=t.value;delete h.short}else if(d.w)draft.habits[d.w].w=+t.value;else if(d.f){draft.habits[d.f].n=+t.value;drawEd();$(t.id).focus({preventScroll:true})}else if(d.h){const h=draft.habits[d.h];h.p=Array.from({length:h.n},(_,k)=>k==d.k?t.value:hint_(h,k,''))}});
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mv)return move(+b.closest('.e').dataset.i,+b.dataset.mv);
