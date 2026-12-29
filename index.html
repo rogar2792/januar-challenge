@@ -100,7 +100,11 @@ dialog{width:min(560px,100%);max-height:92dvh;border:0;border-radius:16px;backgr
 dialog::backdrop{background:#0009}
 dialog h2{margin-top:0}
 label{display:block;font-weight:600;margin-bottom:4px}
-.e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.e{display:grid;grid-template-columns:36px minmax(0,1fr) 92px;gap:8px 6px;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+.grip{grid-row:1/3;display:grid;place-items:center;border-radius:8px;color:var(--mut);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.e.off .grip{grid-row:auto}.grip svg{width:24px;height:24px;pointer-events:none}
+.e.drag{position:relative;z-index:1;box-shadow:0 6px 22px #0006;border-radius:10px;background:var(--tint)}.drag .grip{cursor:grabbing}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mv button{min-height:44px;border-radius:8px;background:var(--tint);color:var(--hot);display:grid;place-items:center}.mv button:disabled{opacity:.35}.mv svg{width:22px;height:22px}
 .e.off{opacity:.65}
 .lk{min-height:44px;padding:0 8px;font-weight:600;color:var(--hot)}
 .act{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-20px;background:var(--bg);padding:12px 0}
@@ -125,12 +129,13 @@ label{display:block;font-weight:600;margin-bottom:4px}
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Gewohnheiten bearbeiten</h2>
 <label for="start">Challenge zählt ab</label><input type="date" id="start">
+<p class="key">Zum Sortieren am Griff links ziehen oder die Pfeile antippen.</p>
 <div id="ed"></div>
 <button class="lk" id="add">Gewohnheit hinzufügen</button>
 <p class="key">Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
 <div class="sec"><h2>Sicherung</h2><p class="key" id="bak"></p><div class="act"><button id="exp">Sicherung speichern</button><button id="imp">Sicherung laden</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div id="ask" class="info" style="padding:12px;margin-top:12px" hidden><p id="askt"></p><div class="act" style="position:static;background:none;padding:0"><button id="no">Nicht laden</button><button class="go" id="yes">Ersetzen</button></div></div>
-<p class="key">Version 4</p>
+<p class="key">Version 5</p>
 <div class="act"><button id="cancel">Abbrechen</button><button class="go" id="save">Speichern</button></div></dialog>
 <script>
 {
@@ -237,11 +242,35 @@ const soft=()=>{if(!document.activeElement?.dataset?.n)draw()};
 /* Bearbeiten */
 function drawEd(){
   $('start').value=draft.start;
-  $('ed').innerHTML=draft.habits.map((h,i)=>`<div class="e ${h.off?'off':''}"><input id="en-${i}" data-e="${i}" aria-label="Name" maxlength="60" value="${esc(h.name)}" ${h.off?'disabled':''}><button class="lk" id="eo-${i}" data-off="${i}">${h.off?'Zurückholen':'Entfernen'}</button>${h.off?'':`<select id="ew-${i}" data-w="${i}" aria-label="Häufigkeit"><option value="0">Täglich</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${h.w===n?'selected':''}>${n}-mal pro Woche</option>`).join('')}</select>`}</div>`).join('');
+  $('ed').innerHTML=draft.habits.map((h,i)=>`<div class="e ${h.off?'off':''}" data-i="${i}"><button class="grip" id="eg-${i}" aria-label="${esc(h.name||'Neue Gewohnheit')} verschieben, mit Pfeiltasten hoch und runter"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><input id="en-${i}" data-e="${i}" aria-label="Name" maxlength="60" value="${esc(h.name)}" ${h.off?'disabled':''}><button class="lk" id="eo-${i}" data-off="${i}">${h.off?'Zurückholen':'Entfernen'}</button>${h.off?'':`<select id="ew-${i}" data-w="${i}" aria-label="Häufigkeit"><option value="0">Täglich</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${h.w===n?'selected':''}>${n}-mal pro Woche</option>`).join('')}</select><div class="mv"><button id="eu-${i}" data-mv="-1" aria-label="Nach oben" ${i?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button><button id="ed-${i}" data-mv="1" aria-label="Nach unten" ${i<draft.habits.length-1?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button></div>`}</div>`).join('');
 }
+function move(i,n,pre){ // eine Stelle hoch oder runter, Fokus bleibt auf derselben Taste
+  const a=draft.habits,j=i+n;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];drawEd();
+  const b=$(pre+j);(b.disabled?$('eg-'+j):b).focus({preventScroll:true});b.closest('.e').scrollIntoView({block:'nearest'});
+}
+let dr=null;
+function dragStep(){ // verschoben werden die Nachbarn, damit das gezogene Element den Finger behält
+  if(!dr)return;const{el,y,off}=dr,box=$('dlg').getBoundingClientRect(),ed=$('ed'),v=y<box.top+70?-9:y>box.bottom-120?9:0;
+  if(v){const e=ed.getBoundingClientRect();if(v<0?e.top<box.top+60:e.bottom>box.bottom-120)$('dlg').scrollTop+=v}
+  el.style.transform='';let top=el.getBoundingClientRect().top;const h=el.offsetHeight,want=y-off;
+  for(let n;(n=el.nextElementSibling)&&want-top>n.offsetHeight/2;){el.before(n);top=el.getBoundingClientRect().top}
+  for(let n;(n=el.previousElementSibling)&&top-want>n.offsetHeight/2;){el.after(n);top=el.getBoundingClientRect().top}
+  const e=ed.getBoundingClientRect();el.style.transform=`translateY(${Math.max(e.top,Math.min(e.bottom-h,want))-top}px)`;
+  dr.raf=requestAnimationFrame(dragStep);
+}
+function dragEnd(e){
+  if(!dr||e.pointerId!==dr.id)return;cancelAnimationFrame(dr.raf);dr=null;
+  draft.habits=[...$('ed').children].map(x=>draft.habits[x.dataset.i]);const t=$('dlg').scrollTop;drawEd();$('dlg').scrollTop=t;
+}
+$('ed').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||dr||e.button)return;e.preventDefault();document.activeElement?.blur?.();
+  const el=g.closest('.e');g.setPointerCapture(e.pointerId);dr={el,y:e.clientY,off:e.clientY-el.getBoundingClientRect().top,id:e.pointerId};el.classList.add('drag');dragStep()});
+$('ed').addEventListener('pointermove',e=>{if(dr&&e.pointerId===dr.id)dr.y=e.clientY});
+for(const t of['pointerup','pointercancel','lostpointercapture'])$('ed').addEventListener(t,dragEnd);
+$('ed').addEventListener('keydown',e=>{const g=e.target.closest('.grip'),n={ArrowUp:-1,ArrowDown:1}[e.key];if(g&&n){e.preventDefault();move(+g.closest('.e').dataset.i,n,'eg-')}});
 function openEd(){draft=JSON.parse(JSON.stringify(cfg));drawEd();ask();bakText();$('dlg').showModal()}
 $('dlg').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='start'){if(t.value)draft.start=t.value}else if(d.e){const h=draft.habits[d.e];h.name=t.value;delete h.short}else if(d.w)draft.habits[d.w].w=+t.value});
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mv)return move(+b.closest('.e').dataset.i,+b.dataset.mv,b.id.slice(0,3));
   if(b.dataset.off){const h=draft.habits[b.dataset.off];if(h.fresh)draft.habits.splice(b.dataset.off,1);else h.off=!h.off;drawEd()}
   if(b.id==='add'){draft.habits.push({id:'h'+Date.now().toString(36),name:'',from:max(today,draft.start),fresh:1});drawEd();$('en-'+(draft.habits.length-1)).focus()}
   if(b.id==='cancel')$('dlg').close();
