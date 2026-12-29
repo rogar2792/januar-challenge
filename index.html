@@ -6,7 +6,7 @@
 <title>Januar-Challenge</title>
 <meta name="description" content="Gewohnheiten täglich abhaken und auswerten. Alle Daten bleiben auf dem Gerät.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#c9271b">
+<meta name="theme-color" content="#0b66e6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Challenge">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,7 @@
 <style>
 @font-face{font-family:"Sofia Sans";src:url(fonts/sans.woff2) format("woff2");font-weight:1 1000;font-display:swap}
 @font-face{font-family:"Sofia Sans Condensed";src:url(fonts/condensed.woff2) format("woff2");font-weight:1 1000;font-display:swap}
-:root{--st:env(safe-area-inset-top,0px);color-scheme:light dark;--bg:light-dark(#fff,#181110);--ink:light-dark(#1b1311,#f8ece9);--mut:light-dark(#6d5d59,#b9a29d);--line:light-dark(#eadfdc,#3a2b28);--red:light-dark(#c9271b,#a82117);--tint:light-dark(#fdeae6,#33201c);--hot:light-dark(#b32015,#ff9a8c)}
+:root{--st:env(safe-area-inset-top,0px);color-scheme:light dark;--bg:light-dark(#fff,#0d131c);--ink:light-dark(#101722,#eaf1fb);--mut:light-dark(#566273,#a0aec2);--line:light-dark(#dbe3ee,#26334a);--blue:#0b66e6;--tint:light-dark(#e3efff,#172a47);--hot:light-dark(#0a56c8,#7db8ff)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
@@ -23,9 +23,9 @@ button{cursor:pointer;touch-action:manipulation;background:none;border:0;padding
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header :focus-visible{outline-color:#fff}
 .w{max-width:720px;margin:auto;padding-inline:16px}
-header{background:var(--red);color:#fff;padding-block:calc(12px + var(--st)) 18px}
+header{background:var(--blue);color:#fff;padding-block:calc(12px + var(--st)) 18px}
 /* Fester, deckender Streifen in voller Breite (über 10px hoch): Daran erkennt iOS ab 26 die Farbe der Statusleiste und lässt die Unschärfe am oberen Rand weg. */
-#bar{position:fixed;inset:0 0 auto;height:calc(12px + var(--st));background:var(--red);z-index:2}
+#bar{position:fixed;inset:0 0 auto;height:calc(12px + var(--st));background:var(--blue);z-index:2}
 h1,h2,.big,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
 h2{font-size:28px;margin:32px 0 12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -43,8 +43,8 @@ h2{font-size:28px;margin:32px 0 12px}
 .week button b{display:block;font-size:19px}
 .week button i{display:block;height:4px;margin:5px 8px 0;border-radius:2px;background:#fff4;overflow:hidden}
 .week button i::after{content:"";display:block;height:100%;width:var(--p);background:#fff}
-.week [aria-pressed=true]{background:#fff;color:#a81d13}
-.week [aria-pressed=true] i{background:#a81d1333}.week [aria-pressed=true] i::after{background:#a81d13}
+.week [aria-pressed=true]{background:#fff;color:#0a56c8}
+.week [aria-pressed=true] i{background:#0a56c833}.week [aria-pressed=true] i::after{background:#0a56c8}
 .week button:disabled{opacity:.5;cursor:default}
 .info{background:var(--tint);padding-block:12px}
 .info p{margin:0}
@@ -84,7 +84,7 @@ input,select{width:100%;min-height:44px;border:1px solid var(--mut);border-radiu
 .s div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .s b{font-size:18px}.s .num{font-size:28px}
 .bar{display:block;height:12px;background:var(--tint);border-radius:3px;overflow:hidden;margin:6px 0}
-.bar i{display:block;height:100%;background:var(--red)}
+.bar i{display:block;height:100%;background:var(--blue)}
 .s p{margin:0;font-size:15px;color:var(--mut)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .facts .num{display:block;font-size:34px}.facts span{font-size:14px;line-height:1.2;display:block}
@@ -130,7 +130,7 @@ label{display:block;font-weight:600;margin-bottom:4px}
 <p class="key">Entfernte Gewohnheiten behalten ihre Häkchen und lassen sich zurückholen. Eine geänderte Häufigkeit gilt auch rückwirkend.</p>
 <div class="sec"><h2>Sicherung</h2><p class="key" id="bak"></p><div class="act"><button id="exp">Sicherung speichern</button><button id="imp">Sicherung laden</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div id="ask" class="info" style="padding:12px;margin-top:12px" hidden><p id="askt"></p><div class="act" style="position:static;background:none;padding:0"><button id="no">Nicht laden</button><button class="go" id="yes">Ersetzen</button></div></div>
-<p class="key">Version 2</p>
+<p class="key">Version 3</p>
 <div class="act"><button id="cancel">Abbrechen</button><button class="go" id="save">Speichern</button></div></dialog>
 <script>
 {
